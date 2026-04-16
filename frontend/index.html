@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Smart Factory - Industrial Monitoring Platform</title>
+
+  <!-- Fonts: Clash Display (display) + Plus Jakarta Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* =====================================================
+       DESIGN TOKENS
+    ===================================================== */
+    :root {
+      /* Surfaces */
+      --page:       #f6f9fc;
+      --white:      #ffffff;
+      --surface-1:  #eef4fa;
+      --surface-2:  #e2edf7;
+
+      /* Borders */
+      --line:       #d3e2ef;
+      --line-2:     #b8ccdf;
+
+      /* Brand — primary teal-blue */
+      --brand:      #0d8c7e;
+      --brand-2:    #0fb8a4;
+      --brand-dark: #076b5f;
+      --brand-pale: #e0f4f1;
+      --brand-pale2:#c2ebe5;
+
+      /* Accent — steel blue */
+      --accent:     #1a6db8;
+      --accent-2:   #3a92dc;
+      --accent-pale:#ddeef9;
+
+      /* Semantic colours */
+      --amber:      #c97d10;
+      --amber-pale: #fef3e0;
+      --rose:       #d02b4a;
+      --rose-pale:  #fde9ed;
+      --violet:     #5d35c0;
+      --violet-pale:#ece7fc;
+      --teal-mid:   #09bfa9;
+
+      /* Text */
+      --text-1: #0b1d2e;
+      --text-2: #2e4b63;
+      --text-3: #6788a0;
+      --text-4: #9ab4c8;
+
+      /* Gradients */
+      --g-brand:    linear-gradient(135deg, #0d8c7e, #0fb8a4);
+      --g-accent:   linear-gradient(135deg, #1a6db8, #3a92dc);
+      --g-cta:      linear-gradient(135deg, #0d8c7e 0%, #1a6db8 100%);
+      --g-page:     linear-gradient(160deg, #eef6fc 0%, #f0fbf8 55%, #eaf3fb 100%);
+
+      /* Typography */
+      --f-head: 'Syne', sans-serif;
+      --f-body: 'Plus Jakarta Sans', sans-serif;
+
+      /* Radius */
+      --r-xs:  4px;
+      --r-sm:  8px;
+      --r-md:  14px;
+      --r-lg:  22px;
+      --r-xl:  32px;
+      --r-pill:999px;
+
+      /* Shadow system */
+      --sh-1: 0 1px 3px rgba(11,29,46,.06), 0 2px 8px rgba(11,29,46,.04);
+      --sh-2: 0 4px 16px rgba(11,29,46,.09), 0 1px 4px rgba(11,29,46,.05);
+      --sh-3: 0 8px 32px rgba(11,29,46,.12), 0 2px 6px rgba(11,29,46,.06);
+      --sh-brand: 0 6px 24px rgba(13,140,126,.28);
+      --sh-accent: 0 6px 24px rgba(26,109,184,.25);
+
+      /* Easing */
+      --ease: cubic-bezier(.4,0,.2,1);
+      --ease-out: cubic-bezier(0,0,.2,1);
+
+      /* Spacing scale */
+      --sp-section: clamp(72px, 8vw, 108px);
+    }
+
+    /* =====================================================
+       RESET & BASE
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--f-body);
+      background: var(--page);
+      color: var(--text-1);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--surface-1); }
+    ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--brand-2); }
+
+    /* =====================================================
+       UTILITY CLASSES
+    ===================================================== */
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Section header block */
+    .sec-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto clamp(44px, 5vw, 68px);
+    }
+
+    /* Eyebrow label */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--f-body);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--brand);
+      background: var(--brand-pale);
+      border: 1px solid var(--brand-pale2);
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      margin-bottom: 18px;
+    }
+    .eyebrow i { font-size: .7rem; }
+
+    /* Section heading */
+    .sec-title {
+      font-family: var(--f-head);
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -.02em;
+      color: var(--text-1);
+      margin-bottom: 14px;
+    }
+    .sec-title span { color: var(--brand); }
+
+    /* Section body text */
+    .sec-body {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    /* Decorative accent line */
+    .accent-line {
+      display: block;
+      width: 40px;
+      height: 3px;
+      background: var(--g-cta);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+
+    /* =====================================================
+       BUTTONS
+    ===================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 26px;
+      border-radius: var(--r-pill);
+      font-family: var(--f-body);
+      font-size: .9rem;
+      font-weight: 600;
+      letter-spacing: .01em;
+      cursor: pointer;
+      border: none;
+      transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+      white-space: nowrap;
+    }
+    .btn i { font-size: .82rem; }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--g-cta);
+      color: #fff;
+      box-shadow: var(--sh-brand);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 32px rgba(13,140,126,.38); }
+
+    .btn-ghost {
+      background: var(--white);
+      color: var(--text-1);
+      border: 1.5px solid var(--line-2);
+      box-shadow: var(--sh-1);
+    }
+    .btn-ghost:hover {
+      border-color: var(--brand-2);
+      color: var(--brand);
+      box-shadow: var(--sh-2), 0 0 0 3px var(--brand-pale);
+    }
+
+    /* Small nav login button */
+    .btn-nav {
+      padding: 9px 20px;
+      background: var(--g-cta);
+      color: #fff;
+      border-radius: var(--r-pill);
+      font-family: var(--f-body);
+      font-size: .84rem;
+      font-weight: 600;
+      box-shadow: 0 3px 12px rgba(13,140,126,.22);
+      transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-nav:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--sh-brand);
+    }
+    .btn-nav i { font-size: .75rem; }
+
+    /* =====================================================
+       01 — NAVIGATION
+    ===================================================== */
+    #nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255,255,255,.9);
+      backdrop-filter: blur(18px) saturate(1.8);
+      -webkit-backdrop-filter: blur(18px) saturate(1.8);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 18px rgba(11,29,46,.06);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 32px;
+    }
+
+    /* Logo */
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--r-sm);
+      background: var(--g-cta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.05rem;
+      box-shadow: 0 3px 12px rgba(13,140,126,.28);
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: var(--f-head);
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -.015em;
+      color: var(--text-1);
+    }
+    .logo-text em {
+      font-style: normal;
+      color: var(--brand);
+    }
+
+    /* Nav links */
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2px;
+    }
+    .nav-links a {
+      display: block;
+      padding: 7px 15px;
+      border-radius: var(--r-pill);
+      font-size: .88rem;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: background .15s, color .15s;
+    }
+    .nav-links a:hover {
+      background: var(--surface-1);
+      color: var(--brand);
+    }
+
+    /* System status pill in nav */
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--brand);
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
+      background: var(--brand-pale);
+      border: 1px solid var(--brand-pale2);
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-2);
+      box-shadow: 0 0 6px var(--brand-2);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(15,184,164,.7); }
+      50%      { box-shadow: 0 0 0 4px rgba(15,184,164,0); }
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================
+       02 — HERO
+    ===================================================== */
+    #hero {
+      background: var(--g-page);
+      padding: clamp(80px, 10vw, 120px) 28px clamp(80px, 10vw, 110px);
+      position: relative;
+      overflow: hidden;
+      
+    }
+
+    /* Background decorative blobs */
+    #hero::before {
+      content: '';
+      position: absolute;
+      top: -140px; right: -100px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(15,184,164,.13) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    #hero::after {
+      content: '';
+      position: absolute;
+      bottom: -120px; left: -80px;
+      width: 480px; height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(26,109,184,.10) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    /* Grid lines texture */
+    .hero-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(13,140,126,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(13,140,126,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 72px;
+      align-items: center;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Hero copy */
+     
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--brand);
+      background: var(--brand-pale);
+      border: 1px solid var(--brand-pale2);
+      padding: 5px 13px;
+      border-radius: var(--r-pill);
+      margin-bottom: 22px;
+      animation: fadeUp .5s .05s var(--ease) both;
+    }
+    .hero-eyebrow i { font-size: .65rem; }
+
+    .hero-h1 {
+      font-family: var(--f-head);
+      font-size: clamp(2.4rem, 4.8vw, 3.9rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.025em;
+      color: var(--text-1);
+      margin-bottom: 22px;
+      animation: fadeUp .5s .15s var(--ease) both;
+    }
+    .hero-h1 .hl {
+      position: relative;
+      color: var(--brand);
+      display: inline-block;
+    }
+    /* Underline stroke */
+    .hero-h1 .hl::after {
+      content: '';
+      position: absolute;
+      bottom: 3px; left: 0; right: 0;
+      height: 4px;
+      background: var(--g-brand);
+      border-radius: 2px;
+      opacity: .4;
+    }
+
+    .hero-sub {
+      font-size: 1.08rem;
+      font-weight: 400;
+      color: var(--text-3);
+      line-height: 1.72;
+      max-width: 500px;
+      margin-bottom: 36px;
+      animation: fadeUp .5s .25s var(--ease) both;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      animation: fadeUp .5s .35s var(--ease) both;
+    }
+
+    /* Trust row */
+    .hero-trust {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-top: 42px;
+      flex-wrap: wrap;
+      animation: fadeUp .5s .45s var(--ease) both;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--text-3);
+    }
+    .trust-item i { color: var(--brand-2); font-size: .78rem; }
+
+    /* ── Hero visual: floating dashboard mockup ── */
+    .hero-vis {
+      position: relative;
+      animation: fadeUp .6s .2s var(--ease) both;
+    }
+
+    /* Floating stat chips */
+    .h-chip {
+      position: absolute;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      box-shadow: var(--sh-3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 2;
+    }
+    .h-chip-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; color: #fff; flex-shrink: 0;
+    }
+    .h-chip-icon.c-teal  { background: var(--g-brand); }
+    .h-chip-icon.c-amber { background: linear-gradient(135deg,#c97d10,#f0a844); }
+    .h-chip-icon.c-blue  { background: var(--g-accent); }
+    .h-chip-val  { font-family: var(--f-head); font-size: 1.05rem; font-weight: 700; color: var(--text-1); line-height: 1; }
+    .h-chip-lbl  { font-size: .68rem; color: var(--text-3); margin-top: 2px; }
+
+    .chip-tl { top: -18px; left: -24px; animation: floatY 5.5s .5s ease-in-out infinite; }
+    .chip-tr { top: 12px;  right: -22px; animation: floatY 5s 1s ease-in-out infinite; }
+    .chip-bl { bottom: -14px; left: 12px; animation: floatY 6s 0s ease-in-out infinite; }
+
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-9px); }
+    }
+
+    /* Dashboard shell */
+    .dash-shell {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--sh-3), 0 0 0 6px rgba(13,140,126,.05);
+      overflow: hidden;
+      animation: floatY 6.5s ease-in-out infinite;
+    }
+
+    /* Fake browser topbar */
+    .dash-bar {
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .db-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .db-r { background: #f87171; }
+    .db-y { background: #fbbf24; }
+    .db-g { background: #4ade80; }
+    .db-url {
+      flex: 1; margin: 0 12px;
+      height: 20px; border-radius: 4px;
+      background: var(--line);
+    }
+
+    /* Dashboard body */
+    .dash-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* 3-col KPI row */
+    .d-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 8px;
+    }
+    .d-kpi {
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 10px 12px;
+    }
+    .d-kpi-lbl {
+      font-size: .6rem;
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--text-4);
+      margin-bottom: 4px;
+    }
+    .d-kpi-val {
+      font-family: var(--f-head);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .d-kpi-val.teal  { color: var(--brand); }
+    .d-kpi-val.blue  { color: var(--accent); }
+    .d-kpi-val.rose  { color: var(--rose); }
+
+    /* Camera grid */
+    .d-cams {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 6px;
+    }
+    .d-cam {
+      background: #0b1520;
+      border-radius: var(--r-sm);
+      aspect-ratio: 16/9;
+      position: relative;
+      overflow: hidden;
+    }
+    .d-cam-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.5));
+    }
+    .d-cam-grid-lines {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg,transparent,transparent 10px,rgba(0,200,170,.05) 10px,rgba(0,200,170,.05) 11px),
+        repeating-linear-gradient(90deg,transparent,transparent 10px,rgba(0,200,170,.05) 10px,rgba(0,200,170,.05) 11px);
+    }
+    .d-cam-label {
+      position: absolute;
+      bottom: 5px; left: 7px;
+      font-size: .55rem;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      color: rgba(0,200,170,.8);
+    }
+    .d-cam-rec {
+      position: absolute;
+      top: 5px; right: 7px;
+      font-size: .52rem;
+      color: #f87171;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .d-cam-rec::before {
+      content: '';
+      width: 4px; height: 4px; border-radius: 50%;
+      background: #f87171;
+      box-shadow: 0 0 4px #f87171;
+      animation: blink-r .9s infinite;
+    }
+    @keyframes blink-r { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    .d-cam-tag {
+      position: absolute;
+      bottom: 5px; right: 7px;
+      font-size: .52rem;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid;
+    }
+    .d-cam-tag.ok  { color:#4ade80; border-color:#166534; background:rgba(74,222,128,.1); }
+    .d-cam-tag.err { color:#f87171; border-color:#7f1d1d; background:rgba(248,113,113,.1); }
+
+    /* Alert list */
+    .d-alerts { display: flex; flex-direction: column; gap: 5px; }
+    .d-alert {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 9px;
+      border-radius: var(--r-sm);
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+    }
+    .d-alert-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .d-alert-text { font-size: .63rem; color: var(--text-2); flex: 1; }
+    .d-alert-time { font-size: .6rem; color: var(--text-4); }
+
+    /* =====================================================
+       03 — FEATURES
+    ===================================================== */
+    #features {
+      background: var(--white);
+      padding: var(--sp-section) 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 20px;
+    }
+
+    .feat-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 30px 24px 26px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--sh-1);
+      transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease);
+      cursor: default;
+    }
+
+    /* Top accent strip */
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      opacity: 0;
+      transition: opacity .22s var(--ease);
+    }
+    .feat-card:hover { transform: translateY(-6px); box-shadow: var(--sh-3); border-color: var(--line-2); }
+    .feat-card:hover::before { opacity: 1; }
+
+    /* Per-card accents */
+    .feat-card:nth-child(1)::before { background: var(--g-brand); }
+    .feat-card:nth-child(2)::before { background: var(--g-accent); }
+    .feat-card:nth-child(3)::before { background: linear-gradient(135deg,#c97d10,#f0a844); }
+    .feat-card:nth-child(4)::before { background: linear-gradient(135deg,#5d35c0,#9b6ee8); }
+
+    /* Icon bubble */
+    .feat-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 20px;
+      transition: transform .22s var(--ease);
+    }
+    .feat-card:hover .feat-icon { transform: scale(1.1); }
+
+    .feat-card:nth-child(1) .feat-icon { background: var(--brand-pale);   color: var(--brand); }
+    .feat-card:nth-child(2) .feat-icon { background: var(--accent-pale);  color: var(--accent); }
+    .feat-card:nth-child(3) .feat-icon { background: var(--amber-pale);   color: var(--amber); }
+    .feat-card:nth-child(4) .feat-icon { background: var(--violet-pale);  color: var(--violet); }
+
+    .feat-title {
+      font-family: var(--f-head);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -.012em;
+      color: var(--text-1);
+      margin-bottom: 10px;
+    }
+
+    .feat-desc {
+      font-size: .87rem;
+      color: var(--text-3);
+      line-height: 1.68;
+    }
+
+    /* Hover arrow link */
+    .feat-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .8rem;
+      font-weight: 600;
+      margin-top: 18px;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity .2s var(--ease), transform .2s var(--ease);
+    }
+    .feat-card:hover .feat-more { opacity: 1; transform: translateY(0); }
+    .feat-card:nth-child(1) .feat-more { color: var(--brand); }
+    .feat-card:nth-child(2) .feat-more { color: var(--accent); }
+    .feat-card:nth-child(3) .feat-more { color: var(--amber); }
+    .feat-card:nth-child(4) .feat-more { color: var(--violet); }
+
+    /* =====================================================
+       04 — MODULES
+    ===================================================== */
+    #modules {
+      background: var(--surface-1);
+      padding: var(--sp-section) 28px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(5,1fr);
+      gap: 16px;
+    }
+
+    .mod-card {
+      background: var(--white);
+      border: 1.5px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 26px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--sh-1);
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+    }
+    .mod-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--sh-3);
+      border-color: var(--mc);
+    }
+
+    /* Bottom ambient glow on hover */
+    .mod-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 60%;
+      background: radial-gradient(ellipse at 50% 120%, var(--mc-glow,rgba(13,140,126,.07)) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity .2s var(--ease);
+      pointer-events: none;
+    }
+    .mod-card:hover::after { opacity: 1; }
+
+    /* Module color variables */
+    .mod-card:nth-child(1) { --mc: var(--brand);  --mc-glow: rgba(13,140,126,.1);  --mc-pale: var(--brand-pale); }
+    .mod-card:nth-child(2) { --mc: var(--accent); --mc-glow: rgba(26,109,184,.1);  --mc-pale: var(--accent-pale); }
+    .mod-card:nth-child(3) { --mc: var(--amber);  --mc-glow: rgba(201,125,16,.1);  --mc-pale: var(--amber-pale); }
+    .mod-card:nth-child(4) { --mc: var(--violet); --mc-glow: rgba(93,53,192,.1);   --mc-pale: var(--violet-pale); }
+    .mod-card:nth-child(5) { --mc: var(--rose);   --mc-glow: rgba(208,43,74,.1);   --mc-pale: var(--rose-pale); }
+
+    .mod-icon {
+      width: 46px; height: 46px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem;
+      color: var(--mc);
+      background: var(--mc-pale);
+      border: 1px solid color-mix(in srgb, var(--mc) 20%, transparent);
+      transition: transform .2s var(--ease);
+    }
+    .mod-card:hover .mod-icon { transform: scale(1.08); }
+
+    .mod-name {
+      font-family: var(--f-head);
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: var(--text-1);
+      line-height: 1.3;
+    }
+
+    /* Active status badge */
+    .mod-badge {
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--mc);
+      background: color-mix(in srgb, var(--mc) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--mc) 22%, transparent);
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+    }
+
+    /* Arrow indicator */
+    .mod-arrow {
+      position: absolute;
+      bottom: 16px; right: 16px;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem;
+      color: var(--text-4);
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .mod-card:hover .mod-arrow {
+      background: var(--mc);
+      color: #fff;
+      border-color: var(--mc);
+    }
+
+    /* =====================================================
+       05 — STATS BAR
+    ===================================================== */
+    #stats {
+      background: var(--text-1);
+      padding: 60px 28px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 24px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--f-head);
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -.025em;
+      background: var(--g-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: .84rem;
+      color: rgba(255,255,255,.45);
+      margin-top: 8px;
+      font-weight: 400;
+    }
+
+    .stat-divider {
+      width: 1px;
+      background: rgba(255,255,255,.07);
+      align-self: stretch;
+    }
+
+    /* =====================================================
+       06 — ABOUT
+    ===================================================== */
+    #about {
+      background: var(--white);
+      padding: var(--sp-section) 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-copy .eyebrow { margin-bottom: 16px; }
+    .about-copy .sec-title { margin-bottom: 16px; }
+    .about-copy .sec-body  { margin-bottom: 14px; }
+
+    /* Technology tags */
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 28px;
+    }
+    .tech-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: var(--r-pill);
+      font-size: .77rem;
+      font-weight: 500;
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      color: var(--text-2);
+      transition: border-color .15s, color .15s;
+    }
+    .tech-tag:hover { border-color: var(--brand-2); color: var(--brand); }
+    .tech-tag i { font-size: .7rem; color: var(--brand); }
+
+    /* Info cards */
+    .about-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .about-card {
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 22px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .about-card:hover {
+      transform: translateX(5px);
+      box-shadow: var(--sh-2);
+    }
+
+    .about-card-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .about-card:nth-child(1) .about-card-icon { background: var(--brand-pale);  color: var(--brand); }
+    .about-card:nth-child(2) .about-card-icon { background: var(--accent-pale); color: var(--accent); }
+    .about-card:nth-child(3) .about-card-icon { background: var(--amber-pale);  color: var(--amber); }
+
+    .about-card-title {
+      font-family: var(--f-head);
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 5px;
+    }
+    .about-card-body {
+      font-size: .85rem;
+      color: var(--text-3);
+      line-height: 1.65;
+    }
+
+    /* =====================================================
+       07 — CTA BANNER
+    ===================================================== */
+    #cta {
+      background: var(--g-page);
+      border-top: 1px solid var(--line);
+      padding: 80px 28px;
+      text-align: center;
+    }
+
+    .cta-wrap {
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .cta-wrap .eyebrow  { margin-bottom: 14px; }
+    .cta-wrap .sec-title{ margin-bottom: 14px; }
+    .cta-wrap .sec-body { margin-bottom: 32px; }
+    .cta-btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+
+    /* =====================================================
+       08 — FOOTER
+    ===================================================== */
+    #footer {
+      background: var(--text-1);
+      color: rgba(255,255,255,.6);
+      padding: 56px 28px 28px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 48px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+
+    /* Brand column */
+    
+    .f-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .f-logo-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--r-sm);
+      background: var(--g-cta);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .88rem;
+      color: #fff;
+    }
+    .f-logo-text {
+      font-family: var(--f-head);
+      font-size: .95rem;
+      font-weight: 700;
+      color: rgba(255,255,255,.9);
+    }
+    .f-tagline {
+      font-size: .83rem;
+      line-height: 1.65;
+      color: rgba(255,255,255,.38);
+      max-width: 240px;
+    }
+
+    /* Social icons */
+    .f-socials {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .f-social-btn {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem;
+      color: rgba(255,255,255,.4);
+      transition: background .15s, color .15s;
+    }
+    .f-social-btn:hover {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    /* Link columns */
+    .f-col-title {
+      font-family: var(--f-head);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.28);
+      margin-bottom: 16px;
+    }
+    .f-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .f-links a {
+      font-size: .86rem;
+      color: rgba(255,255,255,.5);
+      transition: color .15s;
+    }
+    .f-links a:hover { color: var(--brand-2); }
+
+    /* Bottom bar */
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .f-copy { font-size: .8rem; color: rgba(255,255,255,.25); }
+    .f-bottom-links { display: flex; gap: 20px; }
+    .f-bottom-links a {
+      font-size: .8rem;
+      color: rgba(255,255,255,.3);
+      transition: color .15s;
+    }
+    .f-bottom-links a:hover { color: var(--brand-2); }
+
+    /* =====================================================
+       ENTRANCE ANIMATIONS
+    ===================================================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Features stagger */
+    .feat-card:nth-child(1) { animation: fadeUp .48s .05s var(--ease) both; }
+    .feat-card:nth-child(2) { animation: fadeUp .48s .13s var(--ease) both; }
+    .feat-card:nth-child(3) { animation: fadeUp .48s .21s var(--ease) both; }
+    .feat-card:nth-child(4) { animation: fadeUp .48s .29s var(--ease) both; }
+
+    /* Modules stagger */
+    .mod-card:nth-child(1) { animation: fadeUp .45s .04s var(--ease) both; }
+    .mod-card:nth-child(2) { animation: fadeUp .45s .10s var(--ease) both; }
+    .mod-card:nth-child(3) { animation: fadeUp .45s .16s var(--ease) both; }
+    .mod-card:nth-child(4) { animation: fadeUp .45s .22s var(--ease) both; }
+    .mod-card:nth-child(5) { animation: fadeUp .45s .28s var(--ease) both; }
+
+    /* About cards */
+    .about-card:nth-child(1) { animation: fadeUp .45s .08s var(--ease) both; }
+    .about-card:nth-child(2) { animation: fadeUp .45s .16s var(--ease) both; }
+    .about-card:nth-child(3) { animation: fadeUp .45s .24s var(--ease) both; }
+
+    /* Stats */
+    .stat-item:nth-child(1) { animation: fadeUp .4s .05s var(--ease) both; }
+    .stat-item:nth-child(2) { animation: fadeUp .4s .12s var(--ease) both; }
+    .stat-item:nth-child(3) { animation: fadeUp .4s .19s var(--ease) both; }
+    .stat-item:nth-child(4) { animation: fadeUp .4s .26s var(--ease) both; }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+    @media (max-width: 1100px) {
+      .feat-grid { grid-template-columns: repeat(2,1fr); }
+      .mod-grid  { grid-template-columns: repeat(3,1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+
+    @media (max-width: 880px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-vis   { display: none; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); gap: 20px; }
+    }
+
+    @media (max-width: 640px) {
+      :root { --sp-section: clamp(56px, 8vw, 80px); }
+      .feat-grid  { grid-template-columns: 1fr; }
+      .mod-grid   { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr; gap: 24px; }
+      .nav-links  { display: none; }
+      .nav-status { display: none; }
+    }
+
+    @media (max-width: 420px) {
+      .mod-grid { grid-template-columns: 1fr; }
+      .hero-btns { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     NAV
+══════════════════════════════════════════════════ -->
+<header id="nav">
+  <div class="wrap">
+    <div class="nav-inner">
+
+      <a href="#" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-industry"></i></div>
+        <span class="logo-text">AI <em>Smart</em> Factory</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#modules">Modules</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-right">
+        <div class="nav-status">
+          <div class="status-dot"></div>
+          All Systems Online
+        </div>
+        <a href="login.html" class="btn-nav">
+          <i class="fas fa-lock"></i>
+
+          Login
+        </a>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-grid-lines"></div>
+
+  <div class="hero-inner">
+
+    <!-- Copy -->
+    <div class="hero-copy">
+      <div class="hero-eyebrow">
+        <i class="fas fa-microchip"></i>
+        Industrial AI Platform &nbsp;·&nbsp; v4.1
+      </div>
+
+      <h1 class="hero-h1">
+        <span class="hl">AI-Driven</span><br />
+        Smart Factory<br />
+        Monitoring System
+      </h1>
+
+      <p class="hero-sub">
+        A unified platform that monitors worker safety, tracks attendance through face recognition, enforces PPE compliance, and detects machine anomalies — powered by real-time computer vision and AI.
+      </p>
+
+      <div class="hero-btns">
+        <a href="#features" class="btn btn-primary">
+          <i class="fas fa-bolt"></i>
+          View Features
+        </a>
+        <a href="login.html" class="btn btn-ghost">
+          <i class="fas fa-gauge-high"></i>
+          Login to Dashboard
+        </a>
+      </div>
+
+      <div class="hero-trust">
+        <span class="trust-item"><i class="fas fa-circle-check"></i> Real-Time Detection</span>
+        <span class="trust-item"><i class="fas fa-circle-check"></i> AI Computer Vision</span>
+        <span class="trust-item"><i class="fas fa-circle-check"></i> SCADA-Grade Interface</span>
+      </div>
+    </div>
+
+    <!-- Visual: dashboard mockup -->
+    <div class="hero-vis">
+
+      <!-- Floating stat chips -->
+      <div class="h-chip chip-tl">
+        <div class="h-chip-icon c-teal"><i class="fas fa-user-check"></i></div>
+        <div>
+          <div class="h-chip-val">142</div>
+          <div class="h-chip-lbl">Workers Present</div>
+        </div>
+      </div>
+
+      <div class="h-chip chip-tr">
+        <div class="h-chip-icon c-amber"><i class="fas fa-triangle-exclamation"></i></div>
+        <div>
+          <div class="h-chip-val">3</div>
+          <div class="h-chip-lbl">PPE Violations</div>
+        </div>
+      </div>
+
+      <div class="h-chip chip-bl">
+        <div class="h-chip-icon c-blue"><i class="fas fa-gears"></i></div>
+        <div>
+          <div class="h-chip-val">11/14</div>
+          <div class="h-chip-lbl">Machines Active</div>
+        </div>
+      </div>
+
+      <!-- Dashboard shell -->
+      <div class="dash-shell">
+
+        <div class="dash-bar">
+          <div class="db-dot db-r"></div>
+          <div class="db-dot db-y"></div>
+          <div class="db-dot db-g"></div>
+          <div class="db-url"></div>
+        </div>
+
+        <div class="dash-body">
+
+          <!-- KPIs -->
+          <div class="d-kpi-row">
+            <div class="d-kpi">
+              <div class="d-kpi-lbl">Workers</div>
+              <div class="d-kpi-val teal">142</div>
+            </div>
+            <div class="d-kpi">
+              <div class="d-kpi-lbl">Machines</div>
+              <div class="d-kpi-val blue">11/14</div>
+            </div>
+            <div class="d-kpi">
+              <div class="d-kpi-lbl">Alerts</div>
+              <div class="d-kpi-val rose">3</div>
+            </div>
+          </div>
+
+          <!-- 2×2 camera grid -->
+          <div class="d-cams">
+            <div class="d-cam">
+              <div class="d-cam-grid-lines"></div>
+              <div class="d-cam-overlay"></div>
+              <div class="d-cam-label">CAM·01 / ENTRY</div>
+              <div class="d-cam-rec">REC</div>
+              <div class="d-cam-tag ok">3 OK</div>
+            </div>
+            <div class="d-cam">
+              <div class="d-cam-grid-lines"></div>
+              <div class="d-cam-overlay"></div>
+              <div class="d-cam-label">CAM·02 / FLOOR</div>
+              <div class="d-cam-rec">REC</div>
+              <div class="d-cam-tag err">PPE!</div>
+            </div>
+            <div class="d-cam">
+              <div class="d-cam-grid-lines"></div>
+              <div class="d-cam-overlay"></div>
+              <div class="d-cam-label">CAM·03 / ZONE</div>
+              <div class="d-cam-rec">REC</div>
+              <div class="d-cam-tag err">ENTRY</div>
+            </div>
+            <div class="d-cam">
+              <div class="d-cam-grid-lines"></div>
+              <div class="d-cam-overlay"></div>
+              <div class="d-cam-label">CAM·04 / STORE</div>
+              <div class="d-cam-rec">REC</div>
+              <div class="d-cam-tag ok">2 OK</div>
+            </div>
+          </div>
+
+          <!-- Alert list -->
+          <div class="d-alerts">
+            <div class="d-alert">
+              <div class="d-alert-dot" style="background:#f43f5e"></div>
+              <div class="d-alert-text">Helmet missing — Zone B</div>
+              <div class="d-alert-time">09:14</div>
+            </div>
+            <div class="d-alert">
+              <div class="d-alert-dot" style="background:#f59e0b"></div>
+              <div class="d-alert-text">Machine M3 idle — 25 min</div>
+              <div class="d-alert-time">08:55</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     FEATURES
+══════════════════════════════════════════════════ -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><i class="fas fa-sparkles"></i> Core Capabilities</div>
+      <span class="accent-line"></span>
+      <h2 class="sec-title">Intelligent Safety Features<br /><span>Built for the Factory Floor</span></h2>
+      <p class="sec-body">
+        Every module is driven by computer vision and machine learning — running 24/7 to protect your workforce and optimise operations.
+      </p>
+    </div>
+
+    <div class="feat-grid">
+
+      <!-- 1 -->
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-face-grin-wide"></i></div>
+        <h3 class="feat-title">Face Recognition Attendance</h3>
+        <p class="feat-desc">Automatically marks worker entry and exit using AI face detection — contactless, accurate, and badge-free.</p>
+        <span class="feat-more">Learn more <i class="fas fa-arrow-right"></i></span>
+      </div>
+
+      <!-- 2 -->
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fas fa-hard-hat"></i></div>
+        <h3 class="feat-title">PPE Violation Detection</h3>
+        <p class="feat-desc">Detects missing helmets, vests, and goggles in real time from live camera feeds, with instant supervisor alerts.</p>
+        <span class="feat-more">Learn more <i class="fas fa-arrow-right"></i></span>
+      </div>
+
+      <!-- 3 -->
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fas fa-shield-halved"></i></div>
+        <h3 class="feat-title">Restricted Zone Monitoring</h3>
+        <p class="feat-desc">Alerts supervisors the moment workers enter dangerous machine zones or restricted areas, preventing accidents proactively.</p>
+        <span class="feat-more">Learn more <i class="fas fa-arrow-right"></i></span>
+      </div>
+
+      <!-- 4 -->
+      <div class="feat-card">
+        <div class="feat-icon"><i class="fas fa-gears"></i></div>
+        <h3 class="feat-title">Machine Activity Monitoring</h3>
+        <p class="feat-desc">Continuously tracks machine states to surface idle periods, operational anomalies, and efficiency bottlenecks using AI analysis.</p>
+        <span class="feat-more">Learn more <i class="fas fa-arrow-right"></i></span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULES
+══════════════════════════════════════════════════ -->
+<section id="modules">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><i class="fas fa-cubes"></i> Platform Modules</div>
+      <span class="accent-line"></span>
+      <h2 class="sec-title">Five Integrated Modules,<br /><span>One Unified System</span></h2>
+      <p class="sec-body">
+        Each module operates independently or as part of the full SCADA monitoring suite — deploy what you need, scale as you grow.
+      </p>
+    </div>
+
+    <div class="mod-grid">
+
+      <div class="mod-card">
+        <div class="mod-icon"><i class="fas fa-user-clock"></i></div>
+        <div class="mod-name">Attendance System</div>
+        <span class="mod-badge">Active</span>
+        <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+      </div>
+
+      <div class="mod-card">
+        <div class="mod-icon"><i class="fas fa-vest"></i></div>
+        <div class="mod-name">PPE Detection</div>
+        <span class="mod-badge">Active</span>
+        <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+      </div>
+
+      <div class="mod-card">
+        <div class="mod-icon"><i class="fas fa-location-crosshairs"></i></div>
+        <div class="mod-name">Zone Monitoring</div>
+        <span class="mod-badge">Active</span>
+        <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+      </div>
+
+      <div class="mod-card">
+        <div class="mod-icon"><i class="fas fa-cogs"></i></div>
+        <div class="mod-name">Machine Monitoring</div>
+        <span class="mod-badge">Active</span>
+        <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+      </div>
+
+      <div class="mod-card">
+        <div class="mod-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="mod-name">Risk Analytics Dashboard</div>
+        <span class="mod-badge">Active</span>
+        <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     STATS
+══════════════════════════════════════════════════ -->
+<section id="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-num">99.4%</div>
+        <div class="stat-label">Face Recognition Accuracy</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">&lt;200ms</div>
+        <div class="stat-label">Real-Time Alert Latency</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">24 / 7</div>
+        <div class="stat-label">Continuous Monitoring</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">5+</div>
+        <div class="stat-label">Integrated AI Modules</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     ABOUT
+══════════════════════════════════════════════════ -->
+<section id="about">
+  <div class="wrap">
+    <div class="about-grid">
+
+      <!-- Copy -->
+      <div class="about-copy">
+        <div class="eyebrow"><i class="fas fa-circle-info"></i> About the Platform</div>
+        <h2 class="sec-title">Industrial Safety,<br /><span>Reimagined with AI</span></h2>
+
+        <p class="sec-body">
+          The AI Smart Factory Monitoring System is a next-generation industrial safety and operations management platform built on state-of-the-art computer vision.
+        </p>
+        <p class="sec-body">
+          It transforms existing CCTV infrastructure into an intelligent, always-on safety network — detecting PPE violations, unauthorised zone entries, and machine anomalies in real time, and surfacing everything through a SCADA-grade supervisor dashboard.
+        </p>
+        <p class="sec-body">
+          Purpose-built for manufacturing plants, heavy industry, and logistics environments where worker safety and operational compliance are mission-critical.
+        </p>
+
+        <div class="tech-tags">
+          <span class="tech-tag"><i class="fas fa-eye"></i> Computer Vision</span>
+          <span class="tech-tag"><i class="fas fa-brain"></i> Machine Learning</span>
+          <span class="tech-tag"><i class="fas fa-video"></i> CCTV Integration</span>
+          <span class="tech-tag"><i class="fas fa-gauge-high"></i> SCADA Interface</span>
+          <span class="tech-tag"><i class="fas fa-bell"></i> Real-Time Alerts</span>
+          <span class="tech-tag"><i class="fas fa-database"></i> Analytics Engine</span>
+        </div>
+      </div>
+
+      <!-- Info cards -->
+      <div class="about-cards">
+
+        <div class="about-card">
+          <div class="about-card-icon"><i class="fa-solid fa-video"></i></div>
+          <div>
+            <div class="about-card-title">Zero-Contact Safety Enforcement</div>
+            <div class="about-card-body">AI enforces safety policies 24/7 without manual checks — every camera becomes an automated compliance officer.</div>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="about-card-icon"><i class="fas fa-chart-pie"></i></div>
+          <div>
+            <div class="about-card-title">Data-Driven Risk Analytics</div>
+            <div class="about-card-body">Every event is logged and scored. The analytics engine surfaces patterns and predicts incidents before they escalate.</div>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="about-card-icon"><i class="fas fa-plug-circle-bolt"></i></div>
+          <div>
+            <div class="about-card-title">Seamless Infrastructure Integration</div>
+            <div class="about-card-body">Works with existing IP cameras and CCTV networks — no hardware replacement. Deploy in days, not months.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     CTA BANNER
+══════════════════════════════════════════════════ -->
+<section id="cta">
+  <div class="wrap">
+    <div class="cta-wrap">
+      <div class="eyebrow"><i class="fas fa-rocket"></i> Get Started</div>
+      <h2 class="sec-title">Ready to Secure<br /><span>Your Factory Floor?</span></h2>
+      <p class="sec-body">Log in to the SCADA dashboard to see your facility's safety metrics in real time — or explore the features to learn more.</p>
+      <div class="cta-btns">
+        <a href="login.html" class="btn btn-primary">
+          <i class="fas fa-gauge-high"></i>
+          Login to Dashboard
+        </a>
+        <a href="#features" class="btn btn-ghost">
+          <i class="fas fa-magnifying-glass"></i>
+          Explore Features
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════ -->
+<footer id="footer">
+  <div class="wrap">
+
+    <div class="footer-top">
+
+      <!-- Brand -->
+      <div class="f-brand">
+        <div class="f-logo">
+          <div class="f-logo-icon"><i class="fas fa-industry"></i></div>
+          <span class="f-logo-text">AI Smart Factory</span>
+        </div>
+        <p class="f-tagline">AI-powered industrial safety and operations monitoring platform built on computer vision.</p>
+        <div class="f-socials">
+          <a href="#" class="f-social-btn"><i class="fab fa-github"></i></a>
+          <a href="#" class="f-social-btn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" class="f-social-btn"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div>
+        <div class="f-col-title">Navigation</div>
+        <ul class="f-links">
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#modules">Modules</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <div class="f-col-title">Platform</div>
+        <ul class="f-links">
+          <li><a href="#">Login to Dashboard</a></li>
+          <li><a href="#">Attendance Module</a></li>
+          <li><a href="#">PPE Detection</a></li>
+          <li><a href="#">Risk Analytics</a></li>
+        </ul>
+      </div>
+
+      <!-- Legal -->
+      <div>
+        <div class="f-col-title">Legal</div>
+        <ul class="f-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+          <li><a href="#">Data Security</a></li>
+          <li><a href="#">Compliance</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="footer-bottom">
+      <span class="f-copy">
+        &copy; 2025 AI Smart Factory Monitoring System. All rights reserved.
+      </span>
+      <div class="f-bottom-links">
+        <a href="#hero">Home</a>
+        <a href="#features">Features</a>
+        <a href="#">Login</a>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+</body>
+</html>

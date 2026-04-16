@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — AI Smart Factory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       DESIGN TOKENS — shared across all pages
+    ═══════════════════════════════════════════════════════════ */
+    :root {
+      /* Surfaces */
+      --page:        #f0f5fa;
+      --white:       #ffffff;
+      --surface-1:   #eef4fa;
+      --surface-2:   #e2edf7;
+
+      /* Borders */
+      --line:        #d3e2ef;
+      --line-2:      #b8ccdf;
+
+      /* Brand — teal */
+      --brand:       #0d8c7e;
+      --brand-2:     #0fb8a4;
+      --brand-dark:  #076b5f;
+      --brand-pale:  #e0f4f1;
+      --brand-pale2: #c2ebe5;
+
+      /* Accent — steel blue */
+      --accent:      #1a6db8;
+      --accent-2:    #3a92dc;
+      --accent-pale: #ddeef9;
+
+      /* Semantic */
+      --amber:       #c97d10;
+      --amber-pale:  #fef3e0;
+      --amber-2:     #f0a844;
+      --rose:        #d02b4a;
+      --rose-pale:   #fde9ed;
+      --violet:      #5d35c0;
+      --violet-pale: #ece7fc;
+      --green:       #0a7c5c;
+      --green-pale:  #dcf5ec;
+
+      /* Text */
+      --text-1: #0b1d2e;
+      --text-2: #2e4b63;
+      --text-3: #6788a0;
+      --text-4: #9ab4c8;
+
+      /* Gradients */
+      --g-brand:  linear-gradient(135deg, #0d8c7e, #0fb8a4);
+      --g-accent: linear-gradient(135deg, #1a6db8, #3a92dc);
+      --g-cta:    linear-gradient(135deg, #0d8c7e 0%, #1a6db8 100%);
+      --g-amber:  linear-gradient(135deg, #c97d10, #f0a844);
+      --g-rose:   linear-gradient(135deg, #d02b4a, #f06282);
+      --g-violet: linear-gradient(135deg, #5d35c0, #9b6ee8);
+      --g-page:   linear-gradient(160deg, #eef6fc 0%, #f0fbf8 55%, #eaf3fb 100%);
+
+      /* Typography */
+      --f-head: 'Syne', sans-serif;
+      --f-body: 'Plus Jakarta Sans', sans-serif;
+      --f-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+      /* Radius */
+      --r-xs: 4px;  --r-sm: 8px;
+      --r-md: 14px; --r-lg: 20px;
+      --r-xl: 28px; --r-pill: 999px;
+
+      /* Shadows */
+      --sh-1: 0 1px 3px rgba(11,29,46,.06), 0 2px 8px rgba(11,29,46,.04);
+      --sh-2: 0 4px 16px rgba(11,29,46,.09), 0 1px 4px rgba(11,29,46,.05);
+      --sh-3: 0 8px 32px rgba(11,29,46,.12), 0 2px 6px rgba(11,29,46,.06);
+      --sh-brand: 0 6px 24px rgba(13,140,126,.28);
+
+      /* Easing */
+      --ease: cubic-bezier(.4,0,.2,1);
+
+      /* Sidebar */
+      --sidebar-w: 230px;
+      --nav-h: 64px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--f-body);
+      background: var(--page);
+      color: var(--text-1);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--surface-1); }
+    ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--brand-2); }
+
+    /* ═══════════════════════════════════════════════════════════
+       LAYOUT SHELL
+    ═══════════════════════════════════════════════════════════ */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      grid-template-rows: var(--nav-h) 1fr;
+      min-height: 100vh;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TOP NAV BAR
+    ═══════════════════════════════════════════════════════════ */
+    #topnav {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(18px) saturate(1.8);
+      -webkit-backdrop-filter: blur(18px) saturate(1.8);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 16px rgba(11,29,46,.07);
+      display: flex; align-items: center;
+      padding: 0 24px;
+      gap: 20px;
+    }
+
+    /* Logo */
+    .nav-logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-width: var(--sidebar-w); padding-right: 12px; border-right: 1px solid var(--line); }
+    .logo-mark { width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--g-cta); display: flex; align-items: center; justify-content: center; color: #fff; font-size: .95rem; box-shadow: 0 3px 12px rgba(13,140,126,.28); flex-shrink: 0; }
+    .logo-text { font-family: var(--f-head); font-size: 1.02rem; font-weight: 700; letter-spacing: -.015em; color: var(--text-1); }
+    .logo-text em { font-style: normal; color: var(--brand); }
+
+    /* Page breadcrumb */
+    .nav-breadcrumb { display: flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--text-3); }
+    .nav-breadcrumb i { font-size: .7rem; }
+    .nav-breadcrumb strong { color: var(--text-1); font-weight: 600; }
+
+    /* Shift info */
+    .nav-shift { display: flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 500; color: var(--text-3); padding: 5px 12px; border-radius: var(--r-pill); background: var(--surface-1); border: 1px solid var(--line); }
+    .nav-shift i { font-size: .68rem; color: var(--brand); }
+
+    /* Right side */
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+    /* System status */
+    .sys-status { display: flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: var(--r-pill); background: var(--brand-pale); border: 1px solid var(--brand-pale2); font-size: .72rem; font-weight: 700; letter-spacing: .04em; color: var(--brand); }
+    .sys-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-2); box-shadow: 0 0 7px var(--brand-2); animation: pulse-d 2s ease-in-out infinite; }
+    @keyframes pulse-d { 0%,100%{box-shadow:0 0 0 0 rgba(15,184,164,.7)} 50%{box-shadow:0 0 0 5px rgba(15,184,164,0)} }
+
+    /* Notification bell */
+    .nav-icon-btn { position: relative; width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--surface-1); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: .82rem; cursor: pointer; transition: border-color .15s, color .15s; }
+    .nav-icon-btn:hover { border-color: var(--brand-2); color: var(--brand); }
+    .nav-badge { position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: var(--rose); color: #fff; font-size: .55rem; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid var(--white); animation: pulse-badge 2.5s ease-in-out infinite; }
+    @keyframes pulse-badge { 0%,100%{box-shadow:0 0 0 0 rgba(208,43,74,.6)} 50%{box-shadow:0 0 0 5px rgba(208,43,74,0)} }
+
+    /* Avatar chip */
+    .nav-avatar { display: flex; align-items: center; gap: 9px; padding: 5px 13px 5px 5px; border-radius: var(--r-pill); background: var(--surface-1); border: 1px solid var(--line); cursor: pointer; transition: border-color .15s; }
+    .nav-avatar:hover { border-color: var(--line-2); }
+    .av-circle { width: 28px; height: 28px; border-radius: 50%; background: var(--g-cta); display: flex; align-items: center; justify-content: center; font-size: .72rem; color: #fff; font-family: var(--f-head); font-weight: 700; flex-shrink: 0; }
+    .av-name { font-size: .8rem; font-weight: 600; color: var(--text-2); }
+    .av-role { font-size: .65rem; color: var(--text-4); }
+
+    /* Logout */
+    .btn-logout { display: inline-flex; align-items: center; gap: 7px; padding: 7px 16px; border-radius: var(--r-pill); background: transparent; border: 1.5px solid var(--line-2); font-family: var(--f-body); font-size: .78rem; font-weight: 600; color: var(--text-2); cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+    .btn-logout:hover { border-color: var(--rose); color: var(--rose); background: var(--rose-pale); }
+    .btn-logout i { font-size: .72rem; }
+
+    /* ═══════════════════════════════════════════════════════════
+       SIDEBAR
+    ═══════════════════════════════════════════════════════════ */
+    #sidebar {
+      grid-column: 1;
+      grid-row: 2;
+      background: var(--white);
+      border-right: 1px solid var(--line);
+      box-shadow: 2px 0 16px rgba(11,29,46,.04);
+      padding: 20px 14px;
+      display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: var(--nav-h);
+      height: calc(100vh - var(--nav-h));
+      overflow-y: auto;
+    }
+
+    .sb-section-title { font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-4); padding: 10px 10px 6px; margin-top: 8px; }
+
+    .sb-link { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: var(--r-md); font-size: .84rem; font-weight: 500; color: var(--text-2); cursor: pointer; transition: background .15s, color .15s; position: relative; }
+    .sb-link i { width: 18px; text-align: center; font-size: .85rem; color: var(--text-4); transition: color .15s; flex-shrink: 0; }
+    .sb-link:hover { background: var(--surface-1); color: var(--text-1); }
+    .sb-link:hover i { color: var(--brand); }
+    .sb-link.active { background: var(--brand-pale); color: var(--brand); font-weight: 600; }
+    .sb-link.active i { color: var(--brand); }
+    .sb-link.active::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 2px 2px 0; background: var(--brand); }
+
+    .sb-badge { margin-left: auto; min-width: 20px; height: 20px; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; font-size: .6rem; font-weight: 700; padding: 0 6px; }
+    .sb-badge.red { background: var(--rose-pale); color: var(--rose); }
+    .sb-badge.amber { background: var(--amber-pale); color: var(--amber); }
+    .sb-badge.teal { background: var(--brand-pale); color: var(--brand); }
+
+    .sb-divider { height: 1px; background: var(--line); margin: 8px 10px; }
+
+    .sb-bottom { margin-top: auto; padding: 14px 12px; border-radius: var(--r-lg); background: var(--surface-1); border: 1px solid var(--line); }
+    .sb-bottom-title { font-size: .72rem; font-weight: 700; color: var(--text-2); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .sb-bottom-title i { color: var(--brand); }
+    .sb-bottom-sub { font-size: .68rem; color: var(--text-4); line-height: 1.5; }
+
+    /* ═══════════════════════════════════════════════════════════
+       MAIN CONTENT
+    ═══════════════════════════════════════════════════════════ */
+    #main {
+      grid-column: 2;
+      grid-row: 2;
+      padding: 24px;
+      display: flex; flex-direction: column; gap: 24px;
+      overflow-y: auto;
+    }
+
+    /* Page header */
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .page-title { font-family: var(--f-head); font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; color: var(--text-1); margin-bottom: 4px; }
+    .page-sub { font-size: .82rem; color: var(--text-3); }
+    .page-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .btn-sm { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: var(--r-pill); font-family: var(--f-body); font-size: .8rem; font-weight: 600; cursor: pointer; border: none; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
+    .btn-sm:hover { transform: translateY(-1px); }
+    .btn-sm-primary { background: var(--g-cta); color: #fff; box-shadow: 0 3px 12px rgba(13,140,126,.22); }
+    .btn-sm-primary:hover { box-shadow: var(--sh-brand); }
+    .btn-sm-ghost { background: var(--white); color: var(--text-2); border: 1.5px solid var(--line); box-shadow: var(--sh-1); }
+    .btn-sm-ghost:hover { border-color: var(--brand-2); color: var(--brand); }
+
+    /* Date/time display */
+    .live-time { display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: var(--r-pill); background: var(--surface-1); border: 1px solid var(--line); font-family: var(--f-mono); font-size: .75rem; color: var(--brand); font-weight: 600; }
+    .live-time::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-2); box-shadow: 0 0 5px var(--brand-2); animation: pulse-d 1.5s infinite; flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════════════════════════
+       CARD BASE
+    ═══════════════════════════════════════════════════════════ */
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); overflow: hidden; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--surface-1); }
+    .card-title-row { display: flex; align-items: center; gap: 9px; }
+    .card-icon-sm { width: 28px; height: 28px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; font-size: .8rem; flex-shrink: 0; }
+    .card-title-text { font-family: var(--f-head); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-1); }
+    .card-sub-text { font-size: .68rem; color: var(--text-4); margin-top: 1px; }
+
+    /* ── Live tag ── */
+    .live-tag { display: flex; align-items: center; gap: 5px; font-size: .66rem; font-weight: 700; letter-spacing: .05em; color: var(--brand); padding: 3px 9px; border-radius: var(--r-pill); background: var(--brand-pale); border: 1px solid var(--brand-pale2); }
+    .live-tag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--brand-2); animation: pulse-d 1.4s infinite; }
+
+    /* ═══════════════════════════════════════════════════════════
+       KPI CARDS ROW
+    ═══════════════════════════════════════════════════════════ */
+    .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 20px 20px 18px;
+      display: flex; align-items: flex-start; gap: 14px;
+      box-shadow: var(--sh-1);
+      position: relative; overflow: hidden;
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+      cursor: default;
+    }
+    .kpi-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--kc-grad); opacity: .8; }
+    .kpi-card:hover { transform: translateY(-4px); box-shadow: var(--sh-3); border-color: var(--line-2); }
+
+    /* Color variants */
+    .kc-teal   { --kc-grad: var(--g-brand);  --kc-pale: var(--brand-pale);  --kc-clr: var(--brand); }
+    .kc-rose   { --kc-grad: var(--g-rose);   --kc-pale: var(--rose-pale);   --kc-clr: var(--rose); }
+    .kc-amber  { --kc-grad: var(--g-amber);  --kc-pale: var(--amber-pale);  --kc-clr: var(--amber); }
+    .kc-blue   { --kc-grad: var(--g-accent); --kc-pale: var(--accent-pale); --kc-clr: var(--accent); }
+
+    .kpi-icon { width: 48px; height: 48px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; background: var(--kc-pale); color: var(--kc-clr); transition: transform .2s var(--ease); }
+    .kpi-card:hover .kpi-icon { transform: scale(1.08); }
+
+    .kpi-body { flex: 1; min-width: 0; }
+    .kpi-label { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+    .kpi-val { font-family: var(--f-head); font-size: 2.1rem; font-weight: 700; line-height: 1; color: var(--kc-clr); letter-spacing: -.02em; margin-bottom: 7px; animation: countUp .6s var(--ease) both; }
+    @keyframes countUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .kpi-trend { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); background: var(--kc-pale); color: var(--kc-clr); }
+    .kpi-trend i { font-size: .65rem; }
+    .kpi-sub { font-size: .68rem; color: var(--text-4); margin-top: 4px; }
+
+    /* Sparkline mini bars */
+    .kpi-spark { display: flex; align-items: flex-end; gap: 2px; height: 22px; margin-top: 8px; }
+    .ks { flex: 1; border-radius: 2px 2px 0 0; background: var(--kc-grad); opacity: .25; }
+    .ks.hi { opacity: .65; }
+    .ks.mid { opacity: .4; }
+
+    /* ═══════════════════════════════════════════════════════════
+       MAIN GRID: cameras + alerts + risk
+    ═══════════════════════════════════════════════════════════ */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 300px;
+      gap: 16px;
+    }
+
+    /* ── CAMERA SECTION ── */
+    .cam-section { grid-column: 1 / 3; }
+    .cam-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; padding: 14px; }
+
+    .cambox {
+      position: relative; aspect-ratio: 16/9;
+      background: #070e18;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      transition: border-color .2s var(--ease);
+    }
+    .cambox:hover { border-color: rgba(15,184,164,.35); }
+
+    /* Grid overlay */
+    .cam-grid-overlay {
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(15,184,164,.04) 18px,rgba(15,184,164,.04) 19px),
+        repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(15,184,164,.04) 18px,rgba(15,184,164,.04) 19px);
+      pointer-events: none;
+    }
+    /* Scan line */
+    .cam-scan { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .cam-scan::after { content: ''; position: absolute; left: 0; right: 0; height: 1.5px; background: linear-gradient(90deg,transparent,rgba(15,184,164,.4),transparent); animation: scanline 5s linear infinite; }
+    @keyframes scanline { 0%{top:-2px} 100%{top:100%} }
+
+    /* Corner brackets */
+    .cam-br { position: absolute; width: 12px; height: 12px; border-color: rgba(15,184,164,.5); border-style: solid; }
+    .cam-br.tl { top:7px; left:7px;   border-width:2px 0 0 2px; }
+    .cam-br.tr { top:7px; right:7px;  border-width:2px 2px 0 0; }
+    .cam-br.bl { bottom:7px; left:7px;  border-width:0 0 2px 2px; }
+    .cam-br.br { bottom:7px; right:7px; border-width:0 2px 2px 0; }
+
+    /* Person silhouettes */
+    .cam-fig { position: absolute; bottom: 22%; width: 13px; height: 36px; border-radius: 50% 50% 0 0 / 25% 25% 0 0; background: rgba(15,184,164,.18); }
+    .cam-fig::before { content: ''; position: absolute; top:-9px; left:50%; transform:translateX(-50%); width:10px; height:10px; border-radius:50%; background:rgba(15,184,164,.22); }
+    .cam-fig.alert { background: rgba(248,113,113,.28); }
+    .cam-fig.alert::before { background: rgba(248,113,113,.3); }
+
+    /* Detection box */
+    .cam-box { position: absolute; border: 1px solid; border-radius: 2px; }
+    .cam-box::before, .cam-box::after { content:''; position:absolute; background:currentColor; opacity:.6; }
+    .cam-box::before { top:50%; left:-5px; right:-5px; height:1px; }
+    .cam-box::after  { left:50%; top:-5px; bottom:-5px; width:1px; }
+    .cam-box.ok  { color: rgba(74,222,128,.5); }
+    .cam-box.err { color: rgba(248,113,113,.6); }
+
+    /* Top bar */
+    .cam-top { position:absolute; top:0; left:0; right:0; padding:6px 9px; display:flex; align-items:center; justify-content:space-between; background:linear-gradient(180deg,rgba(0,0,0,.7),transparent); }
+    .cam-id  { font-size:.6rem; font-weight:600; letter-spacing:.06em; color:rgba(255,255,255,.8); display:flex; align-items:center; gap:4px; }
+    .cam-id i { color:rgba(15,184,164,.7); font-size:.55rem; }
+    .cam-rec { font-size:.55rem; color:#f87171; display:flex; align-items:center; gap:3px; }
+    .cam-rec::before { content:''; width:4px; height:4px; border-radius:50%; background:#f87171; box-shadow:0 0 4px #f87171; animation:blink .9s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    /* Bottom tags */
+    .cam-foot { position:absolute; bottom:0; left:0; right:0; padding:5px 8px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; background:linear-gradient(0deg,rgba(0,0,0,.72),transparent); }
+    .ctag { font-size:.56rem; font-weight:600; padding:1px 6px; border-radius:2px; border:1px solid; }
+    .ctag.ok  { color:#4ade80; border-color:#166534; background:rgba(74,222,128,.1); }
+    .ctag.err { color:#f87171; border-color:#7f1d1d; background:rgba(248,113,113,.1); }
+    .ctag.wrn { color:#fbbf24; border-color:#78350f; background:rgba(251,191,36,.1); }
+    .ctag.inf { color:#60a5fa; border-color:#1e3a5f; background:rgba(96,165,250,.1); }
+    .cam-ts { margin-left:auto; font-family:var(--f-mono); font-size:.52rem; color:rgba(255,255,255,.3); }
+
+    /* ── ALERTS PANEL ── */
+    .alerts-panel { grid-column: 3; grid-row: 1 / 3; display:flex; flex-direction:column; }
+    .alerts-list { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:6px; }
+
+    .alert-item {
+      display:flex; align-items:flex-start; gap:10px;
+      padding:11px 12px;
+      border-radius:var(--r-md);
+      border:1px solid var(--line);
+      background:var(--white);
+      position:relative; overflow:hidden;
+      transition:background .15s, border-color .15s, transform .15s;
+      cursor:default;
+    }
+    .alert-item:hover { background:var(--surface-1); border-color:var(--line-2); transform:translateX(-3px); }
+    .alert-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:2px 0 0 2px; }
+    .alert-item.crit  { } .alert-item.crit::before  { background:var(--rose); }
+    .alert-item.warn  { } .alert-item.warn::before  { background:var(--amber); }
+    .alert-item.info  { } .alert-item.info::before  { background:var(--accent); }
+
+    .alert-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:3px; }
+    .alert-item.crit  .alert-dot { background:var(--rose);  box-shadow:0 0 5px rgba(208,43,74,.5); }
+    .alert-item.warn  .alert-dot { background:var(--amber); box-shadow:0 0 5px rgba(201,125,16,.5); }
+    .alert-item.info  .alert-dot { background:var(--accent); box-shadow:0 0 5px rgba(26,109,184,.5); }
+
+    .alert-icon { width:24px; height:24px; border-radius:var(--r-xs); display:flex; align-items:center; justify-content:center; font-size:.72rem; flex-shrink:0; margin-top:1px; }
+    .alert-item.crit .alert-icon { background:var(--rose-pale);   color:var(--rose); }
+    .alert-item.warn .alert-icon { background:var(--amber-pale);  color:var(--amber); }
+    .alert-item.info .alert-icon { background:var(--accent-pale); color:var(--accent); }
+
+    .alert-body { flex:1; min-width:0; }
+    .alert-msg  { font-size:.8rem; font-weight:500; color:var(--text-1); line-height:1.35; margin-bottom:4px; }
+    .alert-meta { display:flex; align-items:center; gap:6px; font-size:.65rem; color:var(--text-4); }
+    .alert-zone { padding:1px 6px; border-radius:var(--r-pill); background:var(--surface-1); border:1px solid var(--line); color:var(--text-3); font-size:.6rem; }
+
+    /* ── RISK + WORKERS ROW ── */
+    .bottom-row { display:grid; grid-template-columns: 1fr 1fr 300px; gap:16px; }
+
+    /* Risk card */
+    
+    .risk-body { padding:18px 20px 20px; }
+    .risk-gauge-wrap { display:flex; flex-direction:column; align-items:center; margin-bottom:16px; }
+    .gauge-svg { width:160px; height:94px; overflow:visible; }
+
+    /* Risk bands */
+    .risk-bands { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:16px; }
+    .rb { padding:8px 10px; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface-1); text-align:center; transition:.15s; }
+    .rb.active.lo { border-color:var(--brand);  background:var(--brand-pale); }
+    .rb.active.md { border-color:var(--amber); background:var(--amber-pale); }
+    .rb.active.hi { border-color:var(--rose);  background:var(--rose-pale); }
+    .rb-icon { font-size:.95rem; margin-bottom:3px; }
+    .rb.lo .rb-icon { color:var(--brand); } .rb.md .rb-icon { color:var(--amber); } .rb.hi .rb-icon { color:var(--rose); }
+    .rb-name { font-family:var(--f-head); font-size:.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .rb.lo .rb-name { color:var(--brand); } .rb.md .rb-name { color:var(--amber); } .rb.hi .rb-name { color:var(--rose); }
+    .rb-range { font-size:.6rem; color:var(--text-4); margin-top:2px; }
+
+    /* Factor bars */
+    .risk-factors { display:flex; flex-direction:column; gap:7px; }
+    .rf { display:flex; align-items:center; gap:8px; }
+    .rf-lbl { font-size:.72rem; color:var(--text-2); width:110px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .rf-bar { flex:1; height:5px; background:var(--surface-2); border-radius:3px; overflow:hidden; }
+    .rf-fill { height:100%; border-radius:3px; }
+    .rf-pct { font-family:var(--f-mono); font-size:.62rem; color:var(--text-4); width:30px; text-align:right; }
+
+    /* Attendance table card */
+    
+    .tbl-scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    thead th { font-size:.65rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); text-align:left; padding:9px 14px; border-bottom:1px solid var(--line); background:var(--surface-1); white-space:nowrap; }
+    tbody tr { border-bottom:1px solid var(--line); transition:.12s; }
+    tbody tr:hover { background:var(--surface-1); }
+    tbody tr:last-child { border-bottom:none; }
+    tbody td { padding:9px 14px; font-size:.8rem; color:var(--text-1); }
+    .td-id { font-family:var(--f-mono); font-size:.68rem; color:var(--text-4); }
+    .td-dept { font-size:.74rem; color:var(--text-3); }
+    .td-time { font-family:var(--f-mono); font-size:.72rem; color:var(--text-2); }
+    .status-pill { display:inline-flex; align-items:center; gap:4px; font-size:.62rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 9px; border-radius:var(--r-pill); border:1px solid; }
+    .sp-present { color:var(--brand);  border-color:var(--brand-pale2); background:var(--brand-pale); }
+    .sp-late    { color:var(--amber);  border-color:rgba(201,125,16,.3); background:var(--amber-pale); }
+    .sp-absent  { color:var(--rose);   border-color:rgba(208,43,74,.3);  background:var(--rose-pale); }
+    .sp-break   { color:var(--accent); border-color:rgba(26,109,184,.3); background:var(--accent-pale); }
+
+    /* System modules section */
+    
+    .modules-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; padding:16px; }
+
+    .mod-card {
+      background:var(--white);
+      border:1.5px solid var(--line);
+      border-radius:var(--r-lg);
+      padding:22px 16px 18px;
+      display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+      cursor:pointer; position:relative; overflow:hidden;
+      box-shadow:var(--sh-1);
+      transition:transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+    }
+    .mod-card:hover { transform:translateY(-5px); box-shadow:var(--sh-3); border-color:var(--mc); }
+    .mod-card::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 120%, var(--mc-glow,rgba(13,140,126,.07)) 0%, transparent 65%); opacity:0; transition:opacity .2s; pointer-events:none; }
+    .mod-card:hover::after { opacity:1; }
+
+    .mod-card:nth-child(1) { --mc:var(--brand);  --mc-glow:rgba(13,140,126,.1); }
+    .mod-card:nth-child(2) { --mc:var(--accent); --mc-glow:rgba(26,109,184,.1); }
+    .mod-card:nth-child(3) { --mc:var(--amber);  --mc-glow:rgba(201,125,16,.1); }
+    .mod-card:nth-child(4) { --mc:var(--violet); --mc-glow:rgba(93,53,192,.1); }
+    .mod-card:nth-child(5) { --mc:var(--rose);   --mc-glow:rgba(208,43,74,.1); }
+
+    .mod-icon { width:46px; height:46px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:var(--mc); background:color-mix(in srgb,var(--mc) 12%,transparent); border:1px solid color-mix(in srgb,var(--mc) 20%,transparent); transition:transform .2s, box-shadow .2s; }
+    .mod-card:hover .mod-icon { transform:scale(1.1); box-shadow:0 0 0 5px color-mix(in srgb,var(--mc) 10%,transparent); }
+    .mod-name { font-family:var(--f-head); font-size:.88rem; font-weight:700; letter-spacing:-.01em; color:var(--text-1); line-height:1.25; }
+    .mod-desc { font-size:.74rem; color:var(--text-3); line-height:1.55; }
+    .mod-status { font-size:.65rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--mc); background:color-mix(in srgb,var(--mc) 10%,transparent); padding:2px 8px; border-radius:var(--r-pill); border:1px solid color-mix(in srgb,var(--mc) 22%,transparent); }
+    .mod-arrow { position:absolute; bottom:14px; right:14px; width:24px; height:24px; border-radius:50%; background:var(--surface-1); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:.68rem; color:var(--text-4); transition:background .2s, color .2s, border-color .2s; }
+    .mod-card:hover .mod-arrow { background:var(--mc); color:#fff; border-color:var(--mc); }
+
+    /* Mini quick-stats row above modules */
+    .quick-stats { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .qs { display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:var(--r-pill); background:var(--surface-1); border:1px solid var(--line); font-size:.72rem; font-weight:500; color:var(--text-2); }
+    .qs-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+    .qs-dot.teal  { background:var(--brand-2); }
+    .qs-dot.blue  { background:var(--accent-2); }
+    .qs-dot.amber { background:var(--amber-2); }
+    .qs-dot.rose  { background:var(--rose); }
+
+    /* AI chat widget */
+    .ai-chat-widget {
+      position:fixed; bottom:20px; right:20px; z-index:300;
+      width:60px; height:60px; border-radius:50%;
+      background:var(--g-cta); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.3rem;
+      box-shadow:var(--sh-brand), 0 0 0 4px rgba(13,140,126,.12);
+      cursor:pointer;
+      transition:transform .2s var(--ease), box-shadow .2s;
+      animation:fadeUp .5s .5s var(--ease) both;
+    }
+    .ai-chat-widget:hover { transform:scale(1.08); box-shadow:0 10px 28px rgba(13,140,126,.38); }
+    .ai-chat-badge { position:absolute; top:-2px; right:-2px; width:18px; height:18px; border-radius:50%; background:var(--rose); color:#fff; font-size:.58rem; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid var(--white); }
+
+    /* Entrance animations */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .kpi-card:nth-child(1){animation:fadeUp .4s .05s var(--ease) both}
+    .kpi-card:nth-child(2){animation:fadeUp .4s .10s var(--ease) both}
+    .kpi-card:nth-child(3){animation:fadeUp .4s .15s var(--ease) both}
+    .kpi-card:nth-child(4){animation:fadeUp .4s .20s var(--ease) both}
+    .mod-card:nth-child(1){animation:fadeUp .4s .25s var(--ease) both}
+    .mod-card:nth-child(2){animation:fadeUp .4s .30s var(--ease) both}
+    .mod-card:nth-child(3){animation:fadeUp .4s .35s var(--ease) both}
+    .mod-card:nth-child(4){animation:fadeUp .4s .40s var(--ease) both}
+    .mod-card:nth-child(5){animation:fadeUp .4s .45s var(--ease) both}
+
+    /* ═══════════════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════════════ */
+    @media (max-width: 1200px) {
+      :root { --sidebar-w: 56px; }
+      #sidebar { padding: 14px 8px; }
+      .sb-link span, .sb-section-title, .sb-badge, .sb-bottom { display:none; }
+      .sb-link { justify-content:center; padding:10px; }
+      .sb-link i { width:auto; }
+      .modules-grid { grid-template-columns:repeat(3,1fr); }
+      .kpi-row { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns:1fr; }
+      #sidebar { display:none; }
+      .main-grid { grid-template-columns:1fr; }
+      .cam-section { grid-column:1; }
+      .alerts-panel { grid-column:1; grid-row:auto; }
+      .bottom-row { grid-template-columns:1fr; }
+      .modules-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width: 600px) {
+      #main { padding:14px; gap:14px; }
+      .kpi-row { grid-template-columns:1fr 1fr; }
+      .cam-grid { grid-template-columns:1fr; }
+      .modules-grid { grid-template-columns:1fr 1fr; }
+      .nav-shift, .sys-status { display:none; }
+    }
+  </style>
+</head>
+<body>
+   
+
+<div class="app-shell">
+
+  <!-- ══════════════ TOP NAV ══════════════ -->
+  <header id="topnav">
+
+    <div class="nav-logo">
+      <div class="logo-mark"><i class="fas fa-industry"></i></div>
+      <span class="logo-text">AI <em>Smart</em> Factory</span>
+    </div>
+
+    <div class="nav-breadcrumb">
+      <i class="fas fa-house"></i>
+      <i class="fas fa-chevron-right" style="font-size:.55rem; color:var(--text-4)"></i>
+      <strong>Dashboard</strong>
+    </div>
+
+    <div class="nav-shift">
+      <i class="fas fa-clock"></i>
+      Morning Shift &nbsp;·&nbsp; 06:00 – 14:00 &nbsp;·&nbsp; Bldg 3
+    </div>
+
+    <div class="nav-right">
+
+      <div class="sys-status">
+        <div class="sys-dot"></div>
+        All Systems Online
+      </div>
+
+      <div class="nav-icon-btn" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="nav-badge">5</span>
+      </div>
+
+      <div class="nav-icon-btn" title="Settings">
+        <i class="fas fa-sliders"></i>
+      </div>
+
+      <div class="nav-avatar">
+        <div class="av-circle">SS</div>
+        <div>
+          <div class="av-name">Shashank Shekhar</div>
+          <div class="av-role">Supervisor</div>
+        </div>
+      </div>
+
+      <a href="login.html" class="btn-logout">
+        <i class="fas fa-arrow-right-from-bracket"></i>
+        Logout
+      </a>
+
+    </div>
+  </header>
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside id="sidebar">
+
+    <span class="sb-section-title">Main</span>
+
+    <a href="#" class="sb-link active">
+      <i class="fas fa-gauge-high"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="attendance.html" class="sb-link">
+      <i class="fas fa-user-clock"></i>
+      <span>Attendance</span>
+      <span class="sb-badge teal">142</span>
+    </a>
+    <a href="#" class="sb-link">
+      <i class="fas fa-hard-hat"></i>
+      <span>PPE Detection</span>
+      <span class="sb-badge red">3</span>
+    </a>
+    <a href="#" class="sb-link">
+      <i class="fas fa-location-crosshairs"></i>
+      <span>Zone Monitoring</span>
+      <span class="sb-badge amber">1</span>
+    </a>
+    <a href="#" class="sb-link">
+      <i class="fas fa-gears"></i>
+      <span>Machines</span>
+    </a>
+    <a href="#" class="sb-link">
+      <i class="fas fa-video"></i>
+      <span>Camera Feeds</span>
+    </a>
+
+    <span class="sb-section-title">Analytics</span>
+
+    <a href="#" class="sb-link">
+      <i class="fas fa-chart-line"></i>
+      <span>Risk Analytics</span>
+    </a>
+    <a href="#" class="sb-link">
+      <i class="fa-solid fa-chart-column"></i>
+      <span>Reports</span>
+    </a>
+    <a href="#" class="sb-link">
+      <i class="fas fa-bell"></i>
+      <span>Alerts Log</span>
+      <span class="sb-badge red">5</span>
+    </a>
+
+    <div class="sb-divider"></div>
+
+    <a href="#" class="sb-link">
+      <i class="fas fa-sliders"></i>
+      <span>Settings</span>
+    </a>
+    <a href="login.html" class="sb-link">
+      <i class="fas fa-arrow-right-from-bracket"></i>
+      <span>Logout</span>
+    </a>
+
+    <div class="sb-bottom">
+      <div class="sb-bottom-title"><i class="fas fa-robot"></i> AI Supervisor</div>
+      <div class="sb-bottom-sub">3 unresolved alerts · Risk: Medium 62%</div>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main id="main">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Factory Overview</h1>
+        <p class="page-sub">Morning shift &nbsp;·&nbsp; Plant Alpha, Building 3 &nbsp;·&nbsp; Supervisor: Shashank Shekhar</p>
+      </div>
+      <div class="page-actions">
+        <div class="live-time">09:24:51 &nbsp;·&nbsp; Wed 11 Mar 2026</div>
+        <button class="btn-sm btn-sm-ghost" id="exportBtn"><i class="fas fa-file-export"></i> Export</button>
+        <button class="btn-sm btn-sm-primary"><i class="fas fa-rotate"></i> Refresh</button>
+      </div>
+    </div>
+
+    <!-- ── KPI ROW ── -->
+    <div class="kpi-row">
+
+      <div class="kpi-card kc-teal">
+        <div class="kpi-icon"><i class="fa-solid fa-people-group"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Workers Present</div>
+          <div class="kpi-val">142</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="kpi-trend"><i class="fas fa-arrow-up"></i>+3 today</span>
+          </div>
+          <div class="kpi-sub">of 158 scheduled · 89.9%</div>
+          <div class="kpi-spark">
+            <div class="ks" style="height:40%"></div><div class="ks" style="height:55%"></div>
+            <div class="ks mid" style="height:60%"></div><div class="ks" style="height:45%"></div>
+            <div class="ks hi" style="height:80%"></div><div class="ks hi" style="height:90%"></div>
+            <div class="ks hi" style="height:85%"></div><div class="ks hi" style="height:92%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card kc-rose">
+        <div class="kpi-icon"><i class="fas fa-triangle-exclamation"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">PPE Violations</div>
+          <div class="kpi-val">3</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="kpi-trend"><i class="fas fa-arrow-up"></i>↑2 this hour</span>
+          </div>
+          <div class="kpi-sub">Helmet, vest, goggles</div>
+          <div class="kpi-spark">
+            <div class="ks" style="height:30%"></div><div class="ks mid" style="height:50%"></div>
+            <div class="ks" style="height:20%"></div><div class="ks hi" style="height:75%"></div>
+            <div class="ks" style="height:35%"></div><div class="ks mid" style="height:55%"></div>
+            <div class="ks" style="height:40%"></div><div class="ks hi" style="height:65%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card kc-amber">
+        <div class="kpi-icon"><i class="fas fa-shield-halved"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Zone Intrusions</div>
+          <div class="kpi-val">1</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="kpi-trend"><i class="fas fa-clock"></i>09:10 AM</span>
+          </div>
+          <div class="kpi-sub">Machine Area · Unverified ID</div>
+          <div class="kpi-spark">
+            <div class="ks" style="height:15%"></div><div class="ks" style="height:20%"></div>
+            <div class="ks" style="height:10%"></div><div class="ks" style="height:25%"></div>
+            <div class="ks hi" style="height:80%"></div><div class="ks" style="height:20%"></div>
+            <div class="ks" style="height:15%"></div><div class="ks mid" style="height:55%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card kc-blue">
+        <div class="kpi-icon"><i class="fas fa-gears"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Machines Active</div>
+          <div class="kpi-val">11</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="kpi-trend"><i class="fas fa-minus"></i>of 14 total</span>
+          </div>
+          <div class="kpi-sub">M3, M7, M12 idle</div>
+          <div class="kpi-spark">
+            <div class="ks hi" style="height:85%"></div><div class="ks hi" style="height:90%"></div>
+            <div class="ks hi" style="height:88%"></div><div class="ks mid" style="height:70%"></div>
+            <div class="ks hi" style="height:80%"></div><div class="ks hi" style="height:85%"></div>
+            <div class="ks mid" style="height:72%"></div><div class="ks hi" style="height:78%"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── MAIN GRID: cameras + alerts ── -->
+    <div class="main-grid">
+
+      <!-- Camera section -->
+      <div class="cam-section card">
+        <div class="card-header">
+          <div class="card-title-row">
+            <div class="card-icon-sm" style="background:var(--brand-pale);color:var(--brand)"><i class="fas fa-video"></i></div>
+            <div>
+              <div class="card-title-text">Live Camera Feeds</div>
+              <div class="card-sub-text">4 active streams · 1080p · AI detection enabled</div>
+            </div>
+          </div>
+          <div class="live-tag">LIVE</div>
+        </div>
+
+        <div class="cam-grid">
+
+          <!-- CAM 01 -->
+          <div class="cambox">
+            <div class="cam-grid-overlay"></div>
+            <div class="cam-scan"></div>
+            <div class="cam-br tl"></div><div class="cam-br tr"></div>
+            <div class="cam-br bl"></div><div class="cam-br br"></div>
+            <div class="cam-fig" style="left:18%"></div>
+            <div class="cam-fig" style="left:38%;width:11px;height:30px"></div>
+            <div class="cam-fig" style="left:60%"></div>
+            <div class="cam-box ok" style="bottom:22%;left:calc(18% - 16px);width:32px;height:32px"></div>
+            <div class="cam-top">
+              <span class="cam-id"><i class="fas fa-door-open"></i>CAM·01 — Entry Gate</span>
+              <span class="cam-rec">REC</span>
+            </div>
+            <div class="cam-foot">
+              <span class="ctag ok"><i class="fas fa-user" style="font-size:.5rem;margin-right:2px"></i>3 Workers</span>
+              <span class="ctag inf">Access OK</span>
+              <span class="cam-ts">09:24:51</span>
+            </div>
+          </div>
+
+          <!-- CAM 02 -->
+          <div class="cambox">
+            <div class="cam-grid-overlay"></div>
+            <div class="cam-scan"></div>
+            <div class="cam-br tl"></div><div class="cam-br tr"></div>
+            <div class="cam-br bl"></div><div class="cam-br br"></div>
+            <div class="cam-fig alert" style="left:14%"></div>
+            <div class="cam-fig" style="left:34%"></div>
+            <div class="cam-fig" style="left:54%"></div>
+            <div class="cam-fig" style="left:72%;width:11px;height:30px"></div>
+            <div class="cam-box err" style="bottom:22%;left:calc(14% - 18px);width:36px;height:38px"></div>
+            <div class="cam-top">
+              <span class="cam-id"><i class="fas fa-industry"></i>CAM·02 — Production Floor</span>
+              <span class="cam-rec">REC</span>
+            </div>
+            <div class="cam-foot">
+              <span class="ctag err"><i class="fas fa-hard-hat" style="font-size:.5rem;margin-right:2px"></i>Helmet Missing</span>
+              <span class="ctag ok">4 Workers</span>
+              <span class="cam-ts">09:24:51</span>
+            </div>
+          </div>
+
+          <!-- CAM 03 -->
+          <div class="cambox">
+            <div class="cam-grid-overlay"></div>
+            <div class="cam-scan"></div>
+            <div class="cam-br tl"></div><div class="cam-br tr"></div>
+            <div class="cam-br bl"></div><div class="cam-br br"></div>
+            <div class="cam-fig alert" style="left:44%"></div>
+            <div class="cam-box err" style="bottom:22%;left:calc(44% - 20px);width:42px;height:44px"></div>
+            <div class="cam-top">
+              <span class="cam-id"><i class="fas fa-cog"></i>CAM·03 — Machine Area</span>
+              <span class="cam-rec">REC</span>
+            </div>
+            <div class="cam-foot">
+              <span class="ctag err"><i class="fas fa-person-burst" style="font-size:.5rem;margin-right:2px"></i>Unauth. Entry</span>
+              <span class="ctag wrn">M3 Idle</span>
+              <span class="cam-ts">09:24:51</span>
+            </div>
+          </div>
+
+          <!-- CAM 04 -->
+          <div class="cambox">
+            <div class="cam-grid-overlay"></div>
+            <div class="cam-scan"></div>
+            <div class="cam-br tl"></div><div class="cam-br tr"></div>
+            <div class="cam-br bl"></div><div class="cam-br br"></div>
+            <div class="cam-fig" style="left:28%"></div>
+            <div class="cam-fig" style="left:58%"></div>
+            <div class="cam-box ok" style="bottom:22%;left:calc(28% - 16px);width:30px;height:30px"></div>
+            <div class="cam-top">
+              <span class="cam-id"><i class="fas fa-boxes-stacked"></i>CAM·04 — Storage Area</span>
+              <span class="cam-rec">REC</span>
+            </div>
+            <div class="cam-foot">
+              <span class="ctag ok">2 Workers</span>
+              <span class="ctag inf"><i class="fas fa-forklift" style="font-size:.5rem;margin-right:2px"></i>Forklift Active</span>
+              <span class="cam-ts">09:24:51</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Alerts panel (spans 2 rows) -->
+      <div class="alerts-panel card">
+        <div class="card-header">
+          <div class="card-title-row">
+            <div class="card-icon-sm" style="background:var(--rose-pale);color:var(--rose)"><i class="fas fa-bell-exclamation"></i></div>
+            <div>
+              <div class="card-title-text">Real-Time Alerts</div>
+              <div class="card-sub-text">Live safety events</div>
+            </div>
+          </div>
+          <div class="live-tag">LIVE</div>
+        </div>
+
+        <div class="alerts-list">
+          <div class="alert-item crit">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-hard-hat"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Helmet missing — Zone B</div>
+              <div class="alert-meta"><span class="alert-zone">Production Floor</span>09:14 AM</div>
+            </div>
+          </div>
+          <div class="alert-item crit">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-person-burst"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Unauthorized entry — Machine Area</div>
+              <div class="alert-meta"><span class="alert-zone">Machine Zone</span>09:10 AM</div>
+            </div>
+          </div>
+          <div class="alert-item warn">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-circle-pause"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Machine M3 idle for 25 minutes</div>
+              <div class="alert-meta"><span class="alert-zone">Machine Zone</span>08:55 AM</div>
+            </div>
+          </div>
+          <div class="alert-item info">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-temperature-high"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Temperature elevated — Furnace 2</div>
+              <div class="alert-meta"><span class="alert-zone">Smelting Area</span>08:44 AM</div>
+            </div>
+          </div>
+          <div class="alert-item warn">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-vest"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Safety vest not detected — Dock A</div>
+              <div class="alert-meta"><span class="alert-zone">Dock Area A</span>08:38 AM</div>
+            </div>
+          </div>
+          <div class="alert-item info">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-fire-extinguisher"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Monthly safety drill reminder</div>
+              <div class="alert-meta"><span class="alert-zone">All Zones</span>08:00 AM</div>
+            </div>
+          </div>
+          <div class="alert-item crit">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-glasses"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Safety goggles missing — Line C</div>
+              <div class="alert-meta"><span class="alert-zone">Assembly Line</span>07:52 AM</div>
+            </div>
+          </div>
+          <div class="alert-item warn">
+            <div class="alert-dot"></div>
+            <div class="alert-icon"><i class="fas fa-battery-quarter"></i></div>
+            <div class="alert-body">
+              <div class="alert-msg">Forklift battery critical — 15%</div>
+              <div class="alert-meta"><span class="alert-zone">Storage Area</span>07:40 AM</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ── BOTTOM ROW: risk + attendance ── -->
+    <div class="bottom-row">
+
+      <!-- Risk Score -->
+      <div class="risk-card card">
+        <div class="card-header">
+          <div class="card-title-row">
+            <div class="card-icon-sm" style="background:var(--amber-pale);color:var(--amber)"><i class="fas fa-gauge-high"></i></div>
+            <div>
+              <div class="card-title-text">Facility Risk Level</div>
+              <div class="card-sub-text">Real-time safety index</div>
+            </div>
+          </div>
+          <span style="font-family:var(--f-mono);font-size:.65rem;padding:2px 10px;border-radius:var(--r-pill);background:var(--amber-pale);border:1px solid rgba(201,125,16,.3);color:var(--amber);font-weight:700">MEDIUM</span>
+        </div>
+
+        <div class="risk-body">
+
+          <!-- SVG arc gauge -->
+          <div class="risk-gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 160 94">
+              <defs>
+                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stop-color="#059669"/>
+                  <stop offset="50%"  stop-color="#d97706"/>
+                  <stop offset="100%" stop-color="#dc2626"/>
+                </linearGradient>
+              </defs>
+              <!-- Track -->
+              <path d="M 14 86 A 66 66 0 0 1 146 86" fill="none" stroke="#e2edf7" stroke-width="10" stroke-linecap="round"/>
+              <!-- Fill (dashoffset 207 = empty, 0 = full; 62% → offset ≈ 79) -->
+              <path d="M 14 86 A 66 66 0 0 1 146 86"
+                fill="none" stroke="url(#arcGrad)" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="207" stroke-dashoffset="79"
+                style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/>
+              <!-- Needle -->
+              <line x1="80" y1="84" x2="80" y2="30"
+                stroke="#d97706" stroke-width="2.5" stroke-linecap="round"
+                style="transform-origin:80px 86px;transform:rotate(-28deg);transition:transform 1.2s cubic-bezier(.4,0,.2,1)"/>
+              <circle cx="80" cy="86" r="5.5" fill="#d97706" opacity=".9"/>
+              <circle cx="80" cy="86" r="2.5" fill="#f8fafc"/>
+              <text x="80" y="76" text-anchor="middle"
+                font-family="'Syne',sans-serif" font-size="13" font-weight="700" fill="#0b1d2e">62%</text>
+            </svg>
+          </div>
+
+          <div class="risk-bands">
+            <div class="rb lo">
+              <div class="rb-icon"><i class="fas fa-circle-check"></i></div>
+              <div class="rb-name">Low</div>
+              <div class="rb-range">0–33%</div>
+            </div>
+            <div class="rb md active">
+              <div class="rb-icon"><i class="fas fa-circle-exclamation"></i></div>
+              <div class="rb-name">Medium</div>
+              <div class="rb-range">34–66%</div>
+            </div>
+            <div class="rb hi">
+              <div class="rb-icon"><i class="fas fa-circle-xmark"></i></div>
+              <div class="rb-name">High</div>
+              <div class="rb-range">67–100%</div>
+            </div>
+          </div>
+
+          <div class="risk-factors">
+            <div class="rf">
+              <div class="rf-lbl">PPE Compliance</div>
+              <div class="rf-bar"><div class="rf-fill" style="width:72%;background:#059669"></div></div>
+              <div class="rf-pct">72%</div>
+            </div>
+            <div class="rf">
+              <div class="rf-lbl">Zone Security</div>
+              <div class="rf-bar"><div class="rf-fill" style="width:55%;background:#d97706"></div></div>
+              <div class="rf-pct">55%</div>
+            </div>
+            <div class="rf">
+              <div class="rf-lbl">Machine Uptime</div>
+              <div class="rf-bar"><div class="rf-fill" style="width:78%;background:#059669"></div></div>
+              <div class="rf-pct">78%</div>
+            </div>
+            <div class="rf">
+              <div class="rf-lbl">Attendance Rate</div>
+              <div class="rf-bar"><div class="rf-fill" style="width:90%;background:#059669"></div></div>
+              <div class="rf-pct">90%</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Attendance table -->
+      <div class="attend-card card" style="grid-column:2/4">
+        <div class="card-header">
+          <div class="card-title-row">
+            <div class="card-icon-sm" style="background:var(--accent-pale);color:var(--accent)"><i class="fas fa-id-card-clip"></i></div>
+            <div>
+              <div class="card-title-text">Worker Attendance</div>
+              <div class="card-sub-text">Morning shift · 142 / 158 present</div>
+            </div>
+          </div>
+          <span style="font-size:.72rem;color:var(--text-3);font-family:var(--f-mono)">06:00 – 14:00</span>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Worker ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Entry Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-id">W-0041</td><td>Marcus Reid</td><td class="td-dept">Assembly</td><td class="td-time">05:58 AM</td><td><span class="status-pill sp-present">Present</span></td></tr>
+              <tr><td class="td-id">W-0087</td><td>Priya Nair</td><td class="td-dept">Quality Ctrl</td><td class="td-time">06:02 AM</td><td><span class="status-pill sp-present">Present</span></td></tr>
+              <tr><td class="td-id">W-0112</td><td>James Okonkwo</td><td class="td-dept">Welding</td><td class="td-time">06:18 AM</td><td><span class="status-pill sp-late">Late</span></td></tr>
+              <tr><td class="td-id">W-0055</td><td>Sara Lindström</td><td class="td-dept">Packaging</td><td class="td-time">06:01 AM</td><td><span class="status-pill sp-present">Present</span></td></tr>
+              <tr><td class="td-id">W-0099</td><td>Chen Wei</td><td class="td-dept">Machining</td><td class="td-time">—</td><td><span class="status-pill sp-absent">Absent</span></td></tr>
+              <tr><td class="td-id">W-0073</td><td>Fatima Al-Rashid</td><td class="td-dept">Electrical</td><td class="td-time">06:00 AM</td><td><span class="status-pill sp-present">Present</span></td></tr>
+              <tr><td class="td-id">W-0134</td><td>Riku Tanaka</td><td class="td-dept">Logistics</td><td class="td-time">06:05 AM</td><td><span class="status-pill sp-break">On Break</span></td></tr>
+              <tr><td class="td-id">W-0028</td><td>Ifeoma Eze</td><td class="td-dept">Safety</td><td class="td-time">05:55 AM</td><td><span class="status-pill sp-present">Present</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── SYSTEM MODULES ── -->
+    <div class="modules-section card">
+      <div class="card-header">
+        <div class="card-title-row">
+          <div class="card-icon-sm" style="background:var(--brand-pale);color:var(--brand)"><i class="fas fa-cubes"></i></div>
+          <div>
+            <div class="card-title-text">System Modules</div>
+            <div class="card-sub-text">Five integrated monitoring modules</div>
+          </div>
+        </div>
+        <div class="quick-stats">
+          <div class="qs"><div class="qs-dot teal"></div>Attendance Online</div>
+          <div class="qs"><div class="qs-dot blue"></div>PPE Active</div>
+          <div class="qs"><div class="qs-dot amber"></div>Zone Alert</div>
+          <div class="qs"><div class="qs-dot rose"></div>3 Violations</div>
+        </div>
+      </div>
+
+      <div class="modules-grid">
+
+        <div class="mod-card">
+          <div class="mod-icon"><i class="fas fa-user-clock"></i></div>
+          <div class="mod-name">Attendance System</div>
+          <div class="mod-desc">AI face recognition marks worker entry and exit automatically without badges.</div>
+          <span class="mod-status">Active</span>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="mod-card">
+          <div class="mod-icon"><i class="fas fa-hard-hat"></i></div>
+          <div class="mod-name">PPE Detection</div>
+          <div class="mod-desc">Detects helmet, vest, and goggles violations from live camera feeds in real time.</div>
+          <span class="mod-status">Active · 3 Alerts</span>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="mod-card">
+          <div class="mod-icon"><i class="fas fa-location-crosshairs"></i></div>
+          <div class="mod-name">Zone Monitoring</div>
+          <div class="mod-desc">Alerts supervisors when workers enter dangerous or restricted machine areas.</div>
+          <span class="mod-status">Active · 1 Alert</span>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="mod-card">
+          <div class="mod-icon"><i class="fas fa-gears"></i></div>
+          <div class="mod-name">Machine Monitoring</div>
+          <div class="mod-desc">Detects machine idle states and operational anomalies using AI sensor analysis.</div>
+          <span class="mod-status">Active</span>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="mod-card">
+          <div class="mod-icon"><i class="fas fa-chart-line"></i></div>
+          <div class="mod-name">Risk Analytics</div>
+          <div class="mod-desc">Aggregates all safety signals into a live risk score with trend forecasting.</div>
+          <span class="mod-status">Medium Risk</span>
+          <div class="mod-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+<!-- AI Supervisor floating button -->
+<div class="ai-chat-widget" title="AI Supervisor">
+  <i class="fas fa-robot"></i>
+  <div class="ai-chat-badge">3</div>
+</div>
+<script src="dashboard.js" defer></script>
+
+</body>
+</html>

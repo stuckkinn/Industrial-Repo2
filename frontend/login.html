@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login — AI Smart Factory</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+:root{
+
+--brand:#0d8c7e;
+--accent:#1a6db8;
+
+--bg:#f6f9fc;
+--white:#ffffff;
+
+--line:#d3e2ef;
+
+--text1:#0b1d2e;
+--text2:#6c8aa0;
+
+--radius:20px;
+
+--shadow:0 10px 30px rgba(11,29,46,.12);
+
+--font-head:'Syne',sans-serif;
+--font-body:'Plus Jakarta Sans',sans-serif;
+
+}
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+body{
+font-family:var(--font-body);
+background:linear-gradient(160deg,#eef6fc 0%,#f0fbf8 55%,#eaf3fb 100%);
+color:var(--text1);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+.wrap{
+max-width:1100px;
+margin:auto;
+padding:0 25px;
+width:100%;
+}
+
+a{
+text-decoration:none;
+color:inherit;
+}
+
+/* NAVBAR */
+
+nav{
+background:white;
+border-bottom:1px solid var(--line);
+height:65px;
+display:flex;
+align-items:center;
+}
+
+.nav-inner{
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:10px;
+font-family:var(--font-head);
+font-weight:700;
+}
+
+.logo-icon{
+width:36px;
+height:36px;
+border-radius:8px;
+background:linear-gradient(135deg,#0d8c7e,#1a6db8);
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+}
+
+.nav-links{
+display:flex;
+gap:25px;
+font-size:14px;
+color:var(--text2);
+}
+
+.nav-btn{
+padding:8px 18px;
+border-radius:999px;
+background:linear-gradient(135deg,#0d8c7e,#1a6db8);
+color:white;
+font-size:13px;
+font-weight:600;
+}
+
+/* LOGIN SECTION */
+
+.login-section{
+flex:1;
+display:flex;
+align-items:center;
+}
+
+.login-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:60px;
+align-items:center;
+}
+
+/* LEFT SIDE */
+
+.visual{
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+.visual-title{
+font-family:var(--font-head);
+font-size:28px;
+}
+
+.stat{
+background:white;
+padding:18px;
+border-radius:14px;
+box-shadow:var(--shadow);
+display:flex;
+align-items:center;
+gap:14px;
+}
+
+.stat-icon{
+width:40px;
+height:40px;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+}
+
+.stat:nth-child(2) .stat-icon{
+background:#0fb8a4;
+}
+
+.stat:nth-child(3) .stat-icon{
+background:#f59e0b;
+}
+
+.stat:nth-child(4) .stat-icon{
+background:#1a6db8;
+}
+
+.stat-val{
+font-family:var(--font-head);
+font-weight:700;
+font-size:18px;
+}
+
+/* LOGIN CARD */
+
+.login-card{
+background:white;
+padding:45px;
+border-radius:var(--radius);
+box-shadow:var(--shadow);
+max-width:420px;
+}
+
+.login-icon{
+width:60px;
+height:60px;
+border-radius:15px;
+background:linear-gradient(135deg,#0d8c7e,#1a6db8);
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+font-size:22px;
+margin-bottom:18px;
+}
+
+.login-title{
+font-family:var(--font-head);
+font-size:24px;
+margin-bottom:5px;
+}
+
+.login-sub{
+font-size:14px;
+color:var(--text2);
+margin-bottom:28px;
+}
+
+.form-group{
+margin-bottom:18px;
+}
+
+input{
+width:100%;
+padding:13px;
+border-radius:10px;
+border:1px solid var(--line);
+font-size:14px;
+}
+
+button{
+width:100%;
+padding:13px;
+border:none;
+border-radius:999px;
+background:linear-gradient(135deg,#0d8c7e,#1a6db8);
+color:white;
+font-weight:600;
+cursor:pointer;
+}
+
+#errorMsg{
+color:red;
+font-size:13px;
+margin-top:10px;
+display:none;
+text-align:center;
+}
+
+.forgot{
+display:block;
+text-align:center;
+margin-top:15px;
+font-size:13px;
+color:var(--brand);
+}
+
+.login-note{
+font-size:12px;
+color:var(--text2);
+margin-top:15px;
+text-align:center;
+}
+
+/* FOOTER */
+
+footer{
+background:#0b1d2e;
+color:rgba(255,255,255,.5);
+padding:25px;
+font-size:13px;
+}
+
+.footer-inner{
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.footer-links{
+display:flex;
+gap:20px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px){
+
+.login-grid{
+grid-template-columns:1fr;
+}
+
+.visual{
+display:none;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav>
+
+<div class="wrap nav-inner">
+
+<div class="logo">
+<div class="logo-icon"><i class="fas fa-industry"></i></div>
+AI Smart Factory
+</div>
+
+<div class="nav-links">
+<a href="index.html">Home</a>
+<a href="#">Features</a>
+<a href="#">Modules</a>
+<a href="#">About</a>
+</div>
+
+<a class="nav-btn" href="dashboard.html">Dashboard</a>
+
+</div>
+
+</nav>
+
+<!-- LOGIN -->
+
+<section class="login-section">
+
+<div class="wrap login-grid">
+
+<div class="visual">
+
+<div class="visual-title">Factory Monitoring Overview</div>
+
+<div class="stat">
+<div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+<div>
+<div class="stat-val">142</div>
+Workers Present
+</div>
+</div>
+
+<div class="stat">
+<div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+<div>
+<div class="stat-val">3</div>
+PPE Violations
+</div>
+</div>
+
+<div class="stat">
+<div class="stat-icon"><i class="fa-solid fa-gears"></i></div>
+<div>
+<div class="stat-val">11 / 14</div>
+Machines Active
+</div>
+</div>
+
+</div>
+
+<div class="login-card">
+
+<div class="login-icon">
+<i class="fas fa-lock"></i>
+</div>
+
+<div class="login-title">
+Factory Supervisor Login
+</div>
+
+<div class="login-sub">
+Access the AI Smart Factory monitoring dashboard.
+</div>
+
+<form id="loginForm">
+
+<div class="form-group">
+<input type="text" id="email" placeholder="Email or Username" required>
+</div>
+
+<div class="form-group">
+<input type="password" id="password" placeholder="Password" required>
+</div>
+
+<button type="submit">
+Login to Dashboard
+</button>
+
+<p id="errorMsg">
+Invalid email or password
+</p>
+
+<a href="#" class="forgot">
+Forgot Password?
+</a>
+
+<div class="login-note">
+Secure access for authorized factory supervisors only.
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+</section>
+
+<footer>
+
+<div class="wrap footer-inner">
+
+<div>
+© 2025 AI Smart Factory Monitoring System
+<br>
+AI-powered industrial safety and operations monitoring platform built on computer vision.
+</div>
+
+<div class="footer-links">
+<a href="index.html">Home</a>
+<a href="#">Features</a>
+<a href="login.html">Login</a>
+</div>
+
+</div>
+
+</footer>
+
+<script>
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let email=document.getElementById("email").value;
+let password=document.getElementById("password").value;
+
+if(email==="shekharshashank310@gmail.com" && password==="shashank"){
+
+window.location.href="dashboard.html";
+
+}else{
+
+document.getElementById("errorMsg").style.display="block";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
